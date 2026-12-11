@@ -4,7 +4,14 @@ What changes when a model treats a missed malignant record as twice as costly as
 
 ## Why this project
 
-A model assigns a probability. A cutoff turns that probability into a positive or negative call. For logistic regression, weighting a missed case twice as heavily moved the development cutoff from 0.50 to 0.35. On the 114 historical evaluation records, the lower cutoff added one false alarm and caught no additional malignant record. [Threshold results](results/holdout_thresholds.csv)
+A model assigns a probability. A cutoff turns that probability into a positive or negative call. For logistic regression, weighting a missed case twice as heavily moved the development cutoff from 0.50 to 0.35. On the 114 historical evaluation records, the lower cutoff added **one false alarm** without detecting any additional malignant records.
+
+| Training cutoff | Malignant records detected (of 42) | False alarms (of 72 benign records) |
+| --- | ---: | ---: |
+| 0.50 | 41 | 1 |
+| 0.35 | 41 | 2 |
+
+[Inspect both models and all cutoffs](results/holdout_thresholds.csv) · [Run the benchmark](#quick-start) · [Compare results](#example-results)
 
 Those 114 records were already examined in version 0.1. The current study sets them aside during model fitting and cutoff selection, then uses them for descriptive replication. The other 455 records support the comparison of logistic regression, a random forest, and a baseline that assigns everyone the same probability. This is an educational analysis of model evaluation. [Project context](docs/project-context.md) · [Biology and concepts](docs/biology-and-concepts.md) · [Prevalence scenarios](docs/prevalence-sensitivity.md) · [Portfolio guide](https://github.com/TheThunda01/TheThunda01/blob/main/PROJECT_GUIDE.md)
 
