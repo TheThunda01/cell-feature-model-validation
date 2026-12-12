@@ -1,5 +1,21 @@
 # Verification record
 
+## Platform comparison
+
+The [Linux reference run](https://github.com/TheThunda01/cell-feature-model-validation/actions/runs/48865628458) passed. A separate macOS arm64 run with Python 3.12.16 and the [pinned dependencies](../requirements.txt) passed the unit tests but **failed the full numerical comparison**. The cause has not been established.
+
+The [comparison script](../scripts/check_reproduction.py) flagged 16 values across three tables, all in random forest rows. It checks every file, reports the number of differing cells and shows up to 12 examples per CSV. Row indices in diagnostics start at zero. The relative tolerance is `1e-8` and the absolute tolerance is `1e-10`.
+
+| Archived table | Differences in the rerun |
+| --- | --- |
+| [Nested folds](../results/nested_cv_folds.csv) | Three values across two folds. For repeat 1, fold 3, the Brier score was 0.03152336 in the archive and 0.03153411 on rerun. Repeat 2, fold 3 differed on the Brier score and ROC AUC. |
+| [Fold summaries](../results/nested_cv_summary.csv) | The means and descriptive standard deviations for those two metrics differed. |
+| [Threshold tuning](../results/threshold_tuning_curves.csv) | At 0.90, each of the three cost ratios had a different loss, sensitivity and false-negative count. There were 51 false negatives in the saved development predictions and 50 on rerun. |
+
+The six rows of [selected cutoffs](../results/threshold_selection.csv) and the six [historical evaluation rows](../results/holdout_thresholds.csv) still matched within tolerance. The README reports the archived results. Those results describe this dataset only.
+
+## Original verification
+
 Terminology: [glossary](glossary.md). Scientific and operational choices: [assumptions](assumptions.md).
 
 The reproduction checker verifies each prevalence report's SHA-256 against the source CSV from the same run. It then compares numeric tables with the documented tolerance. Equivalent floating-point values can be serialized differently across numerical environments, so byte hashes from different runs are not required to match. A stale within-run fingerprint or a material numerical difference still fails the check.

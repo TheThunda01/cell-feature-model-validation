@@ -1,6 +1,6 @@
 # Cell-feature model validation
 
-What changes when a model treats a missed malignant record as twice as costly as a false alarm? This study follows that choice from model development to evaluation on the Wisconsin Diagnostic Breast Cancer dataset. Each of its 569 records contains 30 numerical measurements of cell nuclei. [Dataset source](https://doi.org/10.24432/C5DW2B)
+**What happens when the cutoff rule gives a missed malignant record twice the weight of a false alarm?** This study follows that choice from model development to evaluation on the Wisconsin Diagnostic Breast Cancer dataset. Each of its 569 records contains 30 numerical measurements of cell nuclei. [Dataset source](https://doi.org/10.24432/C5DW2B)
 
 ## Why this project
 
@@ -47,7 +47,7 @@ python -m cell_validation --output-dir reproduced-results
 python scripts/check_reproduction.py reproduced-results
 ```
 
-The default workload uses small parameter grids and 100 trees per forest. The complete study took about 21 seconds in the tested environment; timing will vary with hardware. The commands write aggregate tables, JSON reports, and four figures to `reproduced-results/`, then compare the numerical results with the checked-in files in `results/`. This keeps the reference outputs available for comparison.
+The commands write aggregate tables, reports and figures to `reproduced-results/`, then compare the tables with the [archived outputs](results/). The [Linux reference check](https://github.com/TheThunda01/cell-feature-model-validation/actions/runs/48865628458) passed. An Apple Silicon rerun matched the six historical holdout rows but failed the overall comparison on random forest cross-validation and threshold-tuning results. See the [platform comparison](docs/verification.md#platform-comparison).
 
 ### How to read the reproduction check
 
@@ -153,6 +153,6 @@ Mapping checks are optional unless `--require-feature-map` is used. Even a compl
 
 ## Development and reuse
 
-The code is MIT-licensed. The upstream dataset is CC BY 4.0 and has separate attribution requirements; see [data provenance](docs/data-provenance.md). This project was developed with AI assistance. Automated checks support reproducibility; they do not replace scientific review. Small, documented contributions are welcome through [the contribution guide](CONTRIBUTING.md).
+The [code](LICENSE) uses the MIT license. The [upstream dataset](https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic) has separate CC BY 4.0 attribution requirements. See [data provenance](docs/data-provenance.md) and the [contribution guide](CONTRIBUTING.md).
 
 Full author–year citations, software versions and the scope of each source are in [references](docs/references.md) and the [reference audit](docs/reference-audit.json).

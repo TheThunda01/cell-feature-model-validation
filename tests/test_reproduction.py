@@ -57,6 +57,30 @@ class ReproductionTests(unittest.TestCase):
                     self.assertNotEqual(run.returncode, 0)
                     self.assertIn("holdout_thresholds.csv[0].score", run.stderr)
 
+    def test_duplicate_headers_and_wrong_row_widths_fail(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            expected, actual = Path(tmp) / "expected", Path(tmp) / "actual"
+            self.write_run(expected, "0.1")
+            self.write_run(actual, "0.1")
+            (expected / "other.csv").write_text("score\n0.1\n")
+            for table in ("score,score\n9,0.1\n", "score\n0.1,9\n", "score\n\n", "\n"):
+                with self.subTest(table=table):
+                    (actual / "other.csv").write_text(table)
+                    with self.assertRaisesRegex(ValueError, "other.csv"):
+                        check(expected, actual)
+
+    def test_one_failure_does_not_hide_other_differing_tables(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            expected, actual = Path(tmp) / "expected", Path(tmp) / "actual"
+            self.write_run(expected, "0.1")
+            self.write_run(actual, "0.2")
+            (expected / "other.csv").write_text("a,b\n1,2\n")
+            (actual / "other.csv").write_text("a,b\n7,8\n")
+            with self.assertRaises(ValueError) as caught:
+                check(expected, actual)
+            for field in ("holdout_thresholds.csv[0].score", "other.csv[0].a", "other.csv[0].b"):
+                self.assertIn(field, str(caught.exception))
+
     def test_empty_reference_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaisesRegex(ValueError, "No reference"):
