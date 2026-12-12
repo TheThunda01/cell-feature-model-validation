@@ -50,20 +50,61 @@ def checked_json(path):
     return value
 
 
+def read_table(path):
+    """Reject ambiguous CSV headers and row widths before converting values."""
+    with path.open(newline="", encoding="utf-8") as stream:
+        reader = csv.reader(stream, strict=True)
+        names = next(reader, [])
+        if not names or any(not name.strip() for name in names) or len(names) != len(set(names)):
+            raise ValueError(f"{path.name}: expected unique nonempty column names")
+        rows = []
+        for row in reader:
+            if len(row) != len(names):
+                raise ValueError(f"{path.name} line {reader.line_num}: expected {len(names)} cells, got {len(row)}")
+            rows.append(dict(zip(names, map(scalar, row))))
+    return names, rows
+
+
+def compare_table(reference, candidate):
+    names, expected = read_table(reference)
+    actual_names, actual = read_table(candidate)
+    if set(names) != set(actual_names):
+        raise ValueError(f"{reference.name}: fields differ")
+    if len(actual) != len(expected):
+        raise ValueError(f"{reference.name}: expected {len(expected)} rows, got {len(actual)}")
+    differences = []
+    for index, (saved, observed) in enumerate(zip(expected, actual)):
+        for key in names:
+            try:
+                equivalent(saved[key], observed[key], f"{reference.name}[{index}].{key}")
+            except ValueError as error:
+                differences.append(str(error))
+    if differences:
+        examples = "\n".join(differences[:12])
+        if len(differences) > 12:
+            examples += f"\n... {len(differences) - 12} further differences"
+        raise ValueError(f"{reference.name}: {len(differences)} differing cells\n{examples}")
+
+
 def check(expected_dir, actual_dir):
     expected_dir, actual_dir = Path(expected_dir), Path(actual_dir)
     json_files = sorted(expected_dir.glob("*.json"))
     files = sorted(expected_dir.glob("*.csv"))
     if not json_files and not files:
         raise ValueError(f"No reference JSON or CSV files found in {expected_dir}")
-    for file in json_files:
-        equivalent(checked_json(file), checked_json(actual_dir / file.name), file.name)
-    for file in files:
-        with file.open(newline="") as stream:
-            expected = [{k: scalar(v) for k, v in row.items()} for row in csv.DictReader(stream)]
-        with (actual_dir / file.name).open(newline="") as stream:
-            actual = [{k: scalar(v) for k, v in row.items()} for row in csv.DictReader(stream)]
-        equivalent(expected, actual, file.name)
+    failures = []
+    for file in [*json_files, *files]:
+        candidate = actual_dir / file.name
+        try:
+            if file.suffix == ".json":
+                equivalent(checked_json(file), checked_json(candidate), file.name)
+            else:
+                compare_table(file, candidate)
+        except (OSError, ValueError, csv.Error) as error:
+            detail = str(error)
+            failures.append(detail if file.name in detail else f"{file.name}: {detail}")
+    if failures:
+        raise ValueError(f"Reproduction failed for {len(failures)} files\n" + "\n".join(failures))
     print(f"Reproduced {len(json_files)} JSON outputs and {len(files)} aggregate CSV tables within numeric tolerance.")
 
 

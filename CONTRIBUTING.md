@@ -6,4 +6,4 @@ Run the checks in the README before submitting a change. If an analysis rule cha
 
 When you add a scientific statement, cite a primary paper or an authoritative methods source and explain what the evidence supports. An attractive figure or a passing test does not validate a biological conclusion.
 
-These are learning-focused projects. The initial implementation and documentation were developed with AI assistance and checked with executable examples. Contributions and substantive human revisions should be described honestly in the commit or pull request.
+For a numerical change, state which split and metric changed. Report the Python and package versions, operating system and processor architecture. Keep the original aggregate tables available for comparison.
