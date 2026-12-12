@@ -47,7 +47,7 @@ python -m cell_validation --output-dir reproduced-results
 python scripts/check_reproduction.py reproduced-results
 ```
 
-The commands write aggregate tables, reports and figures to `reproduced-results/`, then compare the tables with the [archived outputs](results/). The [Linux reference check](https://github.com/TheThunda01/cell-feature-model-validation/actions/runs/48865628458) passed. An Apple Silicon rerun matched the six historical holdout rows but failed the overall comparison on random forest cross-validation and threshold-tuning results. See the [platform comparison](docs/verification.md#platform-comparison).
+The commands write aggregate tables, reports and figures to `reproduced-results/`, then compare them with the [archived outputs](results/). The [Linux check](https://github.com/TheThunda01/cell-feature-model-validation/actions/runs/48930342603) passed. On Apple Silicon, the standard install matched all six holdout rows but differed in three random forest tables. A build with floating-point contraction disabled reproduced all 11 checked files. See the [comparison and build instructions](docs/verification.md#platform-comparison).
 
 ### How to read the reproduction check
 

@@ -2,7 +2,7 @@
 
 ## Platform comparison
 
-The [Linux reference run](https://github.com/TheThunda01/cell-feature-model-validation/actions/runs/48865628458) passed. A separate macOS arm64 run with Python 3.12.16 and the [pinned dependencies](../requirements.txt) passed the unit tests but **failed the full numerical comparison**. The cause has not been established.
+The [Linux reference run](https://github.com/TheThunda01/cell-feature-model-validation/actions/runs/48930342603) passed. On macOS arm64, the [pinned packages](../requirements.txt) passed the unit tests, yet the standard installation **failed the full numerical comparison**. A source build of scikit-learn 1.8.0 with floating-point contraction disabled reproduced all nine CSV tables and two JSON files within the existing tolerances.
 
 The [comparison script](../scripts/check_reproduction.py) flagged 16 values across three tables, all in random forest rows. It checks every file, reports the number of differing cells and shows up to 12 examples per CSV. Row indices in diagnostics start at zero. The relative tolerance is `1e-8` and the absolute tolerance is `1e-10`.
 
@@ -13,6 +13,18 @@ The [comparison script](../scripts/check_reproduction.py) flagged 16 values acro
 | [Threshold tuning](../results/threshold_tuning_curves.csv) | At 0.90, each of the three cost ratios had a different loss, sensitivity and false-negative count. There were 51 false negatives in the saved development predictions and 50 on rerun. |
 
 The six rows of [selected cutoffs](../results/threshold_selection.csv) and the six [historical evaluation rows](../results/holdout_thresholds.csv) still matched within tolerance. The README reports the archived results. Those results describe this dataset only.
+
+### Controlled rerun on the same Mac
+
+Two isolated builds used Python 3.12.16, NumPy 2.3.5, SciPy 1.17.0 and the same scikit-learn 1.8.0 source archive. The C and C++ compiler flags were set to `-ffp-contract=on` for one build and `-ffp-contract=off` for the other. [Clang’s manual](https://clang.llvm.org/docs/UsersManual.html) explains when a compiler can combine arithmetic operations and change intermediate rounding.
+
+| Check | Contraction permitted | Contraction disabled |
+| --- | --- | --- |
+| Random forest, repeat 1, fold 3, Brier score | 0.03153411 | 0.03152336 |
+| False negatives at the 0.90 development cutoff | 50 | 51 |
+| Comparison with the archived numerical outputs | 16 differences across three tables | All 11 files matched within tolerance |
+
+A second clean installation with contraction disabled passed the same comparison and all 49 unit tests. The [build instructions and cross-project results](https://github.com/TheThunda01/TheThunda01/blob/main/MAINTENANCE.md#reproducing-the-archived-model-results) identify the tested environment. These checks demonstrate sensitivity to the build setting on this machine. They cannot identify the build flags used by the distributor of the original binary package.
 
 ## Original verification
 
