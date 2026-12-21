@@ -23,7 +23,9 @@ def equivalent(expected, actual, location="root"):
         for i, (a, b) in enumerate(zip(expected, actual)):
             equivalent(a, b, f"{location}[{i}]")
     elif type(expected) in (float, int):
-        if type(actual) not in (float, int) or not math.isclose(expected, actual, rel_tol=1e-8, abs_tol=1e-10):
+        if (type(actual) not in (float, int) or not math.isfinite(expected)
+                or not math.isfinite(actual)
+                or not math.isclose(expected, actual, rel_tol=1e-8, abs_tol=1e-10)):
             raise ValueError(f"{location}: expected {expected!r}, received {actual!r}")
     elif type(expected) is not type(actual) or expected != actual:
         raise ValueError(f"{location}: expected {expected!r}, received {actual!r}")
@@ -36,9 +38,18 @@ def scalar(value):
         return value
 
 
+def unique_object(pairs):
+    fields = {}
+    for key, value in pairs:
+        if key in fields:
+            raise ValueError(f"Duplicate JSON field {key!r}")
+        fields[key] = value
+    return fields
+
+
 def checked_json(path):
     """Verify byte provenance inside each run before comparing numeric results."""
-    value = json.loads(path.read_text())
+    value = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
     if path.name == "prevalence_sensitivity.json":
         source = path.parent / "holdout_thresholds.csv"
         observed = hashlib.sha256(source.read_bytes()).hexdigest()

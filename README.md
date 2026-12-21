@@ -11,7 +11,7 @@ A model assigns a probability. A cutoff turns that probability into a positive o
 | 0.50 | 41 | 1 |
 | 0.35 | 41 | 2 |
 
-[Inspect both models and all cutoffs](results/holdout_thresholds.csv) · [Run the benchmark](#quick-start) · [Compare results](#example-results)
+[Compare all six cutoff choices and ties](docs/cutoff-comparison.md) · [Inspect the historical counts](results/holdout_thresholds.csv) · [Run the benchmark](#quick-start) · [Compare results](#example-results)
 
 Those 114 records were already examined in version 0.1. The current study sets them aside during model fitting and cutoff selection, then uses them for descriptive replication. The other 455 records support the comparison of logistic regression, a random forest, and a baseline that assigns everyone the same probability. This is an educational analysis of model evaluation. [Project context](docs/project-context.md) · [Biology and concepts](docs/biology-and-concepts.md) · [Prevalence scenarios](docs/prevalence-sensitivity.md) · [Portfolio guide](https://github.com/TheThunda01/TheThunda01/blob/main/PROJECT_GUIDE.md)
 
@@ -93,7 +93,7 @@ In the checked-in run, logistic regression's mean outer-fold area under the rece
 
 Changing the illustrative penalty changed the selected cutoff. For logistic regression it was **0.50** under equal penalties and **0.35** when false negatives received twice the weight. These are teaching assumptions, not clinical valuations. The plotted quantity was minimized on the same cross-fitted development labels, so it is a **tuning loss**, not an unbiased estimate of future cost.
 
-The lower logistic cutoff did not improve the historical holdout: it added a false positive without removing its one false negative. A choice that helps on development data need not help in another sample. Read [the findings](docs/findings.md) for the full interpretation.
+Under the same 2:1 penalty, moving the logistic cutoff from 0.50 to 0.35 reduced the weighted error count from 21 to 19 on the development records. On the historical holdout it rose from 3 to 4. [Compare the two models under each penalty](docs/cutoff-comparison.md) or [read the findings](docs/findings.md).
 
 ![Previously observed holdout ROC and calibration summaries](results/diagnostics.png)
 

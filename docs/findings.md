@@ -1,8 +1,8 @@
 # What the current run shows
 
-Terminology: [glossary](glossary.md). Scientific and operational choices: [assumptions](assumptions.md).
+[Glossary](glossary.md) · [Assumptions](assumptions.md) · [Cutoff comparison](cutoff-comparison.md)
 
-These observations describe version 0.2's fixed analysis. They are not new biomedical discoveries. The source tables are checked into `results/`, and the commands in the README reproduce them.
+The [current results](../results/metrics.json) retain the version 0.2 split and analysis plan. Version 0.3 adds a [conditional prevalence exercise](prevalence-sensitivity.md). Both describe an educational benchmark using previously examined records.
 
 ## Split-to-split variation is visible
 
@@ -18,7 +18,7 @@ Logistic regression's mean AUC was slightly higher and its mean squared probabil
 
 ## Error penalties change development choices
 
-A false negative means a malignant record labeled benign; a false positive is the reverse. The penalties below are arbitrary teaching units.
+A false negative is a malignant record labeled benign. A false positive is a benign record labeled malignant. The penalties below are arbitrary teaching units.
 
 | Model | FN:FP penalty | Selected cutoff | Development false negatives | Development false positives |
 | --- | ---: | ---: | ---: | ---: |
@@ -29,6 +29,8 @@ A false negative means a malignant record labeled benign; a false positive is th
 | Random forest | 2:1 | 0.40 | 7 | 14 |
 | Random forest | 5:1 | 0.30 | 5 | 23 |
 
+The [grid of 19 cutoffs](../results/threshold_tuning_curves.csv) has two ties for logistic regression. Under equal penalties, 0.50, 0.55 and 0.60 each give 12 weighted errors. Under a 5:1 penalty, 0.25 and 0.35 each give 34. The rule selects the cutoff closest to 0.50 in each case. [Check all six choices](cutoff-comparison.md).
+
 These counts use each development record's mean cross-fitted probability from two repeats. The cutoff was selected using those same labels. The resulting loss is a tuning result, even though the probability for a record was generated without fitting or tuning on that record. It is not an unbiased estimate of the full threshold-selection procedure.
 
 The forest's progressively lower cutoff exchanged fewer false negatives for more false positives in development. There is no single universally correct tradeoff. Actual clinical valuation would require a defined use, consequences, preferences, prevalence, and suitable independent evidence; none is estimated here.
@@ -37,7 +39,7 @@ The forest's progressively lower cutoff exchanged fewer false negatives for more
 
 The 114 historical holdout records were already observed in version 0.1. After development choices were frozen in this run, both learned models had AUC about 0.9944 on them. At cutoff 0.5, logistic regression made one false positive and one false negative; the forest made two of each. The small count differences should not be overinterpreted.
 
-Moving logistic regression to its development-selected 0.35 cutoff for a 2:1 penalty kept its one holdout false negative and added a false positive. Its illustrative holdout loss became `4/114`, compared with `3/114` at 0.5 under that same penalty. We report the failed transfer of the development improvement rather than changing the cutoff again. Selecting whichever looks best here would reuse the holdout for tuning.
+Moving logistic regression to its development-selected 0.35 cutoff for a 2:1 penalty kept its one holdout false negative and added a false positive. Its illustrative holdout loss became `4/114`, compared with `3/114` at 0.5 under that same penalty. With the same 2:1 weights, the random forest went from 6/114 at 0.50 to 5/114 at its selected cutoff of 0.40. This comparison uses [fixed-cutoff counts](../results/model_comparison.csv) and [selected-cutoff counts](../results/holdout_thresholds.csv). Choosing a new cutoff from these results would reuse the holdout for tuning.
 
 ## Good ranking does not settle calibration
 

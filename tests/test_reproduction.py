@@ -81,6 +81,15 @@ class ReproductionTests(unittest.TestCase):
             for field in ("holdout_thresholds.csv[0].score", "other.csv[0].a", "other.csv[0].b"):
                 self.assertIn(field, str(caught.exception))
 
+    def test_matching_infinities_and_ambiguous_json_are_rejected(self):
+        for name, content in (("scores.csv", "loss\ninf\n"),
+                              ("summary.json", '{"loss": 1e400}'),
+                              ("summary.json", '{"run":{"loss":0,"loss":1}}')):
+            with self.subTest(content=content), tempfile.TemporaryDirectory() as tmp:
+                (Path(tmp) / name).write_text(content)
+                with self.assertRaisesRegex(ValueError, name):
+                    check(tmp, tmp)
+
     def test_empty_reference_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaisesRegex(ValueError, "No reference"):
